@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep into Darkness – Interactive Reading</title>
+<style>
+:root{--bg:#f6efe2;--card:#fffaf0;--ink:#2b2118;--mute:#7a6a58;--line:#e0d3bd;--core:#b3261e;--corebg:#fbe1de;--extra:#1f5f8b;--extrabg:#dcecf7;--accent:#7a1f1f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1612;--card:#251e18;--ink:#f1e8da;--mute:#b3a48f;--line:#40352a;--core:#ff8a80;--corebg:#4a2220;--extra:#8fc7ee;--extrabg:#1f3a4d;--accent:#e9b872}}
+:root[data-theme="dark"]{--bg:#1b1612;--card:#251e18;--ink:#f1e8da;--mute:#b3a48f;--line:#40352a;--core:#ff8a80;--corebg:#4a2220;--extra:#8fc7ee;--extrabg:#1f3a4d;--accent:#e9b872}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.8;padding-bottom:230px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px}
+h1{font-size:2.3rem;line-height:1.1;margin:.2em 0 .1em;color:var(--accent)}
+.sub{font-family:system-ui,sans-serif;color:var(--mute);font-size:.95rem;margin:0 0 14px}
+.bar{font-family:system-ui,sans-serif;font-size:.85rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bar button.t{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px 14px;margin:0 0 14px;font-size:1.12rem}
+.p .n{font-family:system-ui,sans-serif;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:10px;font-size:1rem}
+.p .n::after{content:"";flex:1;border-bottom:1.5px dashed var(--line)}
+.p p{margin:.3em 0 0}
+button.w{font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:0 1px;cursor:pointer;border-radius:3px}
+.hl button.w.core{background:var(--corebg);color:var(--core);font-weight:700;border-bottom-color:var(--core)}
+.hl button.w.extra{background:var(--extrabg);color:var(--extra);border-bottom-color:var(--extra)}
+button.w.sel{outline:2px solid var(--accent)}
+.list{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer;font:inherit}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid var(--accent);box-shadow:0 -6px 20px rgba(0,0,0,.18);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif;transform:translateY(0);transition:transform .2s}
+.sheet.off{transform:translateY(110%)}
+.in{max-width:760px;margin:0 auto;position:relative}
+.hw{font-family:Georgia,serif;font-size:1.7rem;font-weight:700;margin:0;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0}
+.ipa{font-size:1.15rem}
+.pos{background:var(--accent);color:var(--bg);border-radius:6px;padding:1px 9px;font-size:.8rem;font-weight:600}
+.vi{font-size:1.2rem;margin:6px 0 0}
+.x{position:absolute;right:0;top:-2px;border:0;background:none;color:var(--mute);font-size:1.6rem;cursor:pointer}
+.spk{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer;font:inherit}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:6px 0 10px;font-family:system-ui,sans-serif}
+.tb{flex:1;font:inherit;font-weight:600;padding:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.tb.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.vt{border-collapse:collapse;width:100%;font-family:system-ui,sans-serif;min-width:520px}
+.vt th{text-align:left;background:var(--accent);color:var(--bg);padding:8px 12px}
+.vt td{padding:8px 12px;border-top:1px solid var(--line)}
+.vt tr.core td:first-child{border-left:5px solid var(--core)}
+.vt tr.ex td:first-child{border-left:5px solid var(--extra)}
+.vt td:nth-child(2){white-space:nowrap}
+.sw{cursor:pointer;font-family:Georgia,serif;font-size:1.1rem}
+.vt.hv .vi2{color:transparent;background:var(--line);border-radius:4px}
+.vt.hv .vi2:hover,.vt.hv .vi2.rv{color:inherit;background:none}
+#txt{position:relative}
+.ink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.ink.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+.pbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:system-ui,sans-serif;margin:0 0 10px}
+.pbar button.t{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
+.pbar button.t.on{background:var(--accent);color:var(--bg)}
+.cd{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.cd.on{outline:3px solid var(--ink)}
+.hero{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:10px}
+button.w .e{font-size:.8em;margin-left:2px}
+#txt:not(.hl) .e{display:none}
+.p .n .ic{font-size:1.7rem;line-height:1}
+.p{border-left:6px solid var(--accent)}
+.big{position:absolute;right:40px;top:-6px;font-size:3.2rem;line-height:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg class="hero" viewBox="0 0 760 250" role="img" aria-label="Deep into darkness: a caver with a red jacket inside a cave"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a10"/><stop offset="1" stop-color="#5a3a22"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs><rect width="760" height="250" fill="url(#g)"/><polygon points="520,0 640,0 600,250 540,250" fill="url(#b)"/><g fill="#1a0f08"><polygon points="0,0 60,0 40,70 30,40 18,95 8,45"/><polygon points="120,0 200,0 170,60 155,30 140,110 130,50"/><polygon points="300,0 400,0 370,50 350,120 335,45 318,80"/><polygon points="660,0 760,0 760,130 735,60 715,160 700,70 680,100"/><polygon points="0,250 0,200 70,215 150,190 230,225 300,250"/><polygon points="430,250 500,205 580,215 650,185 760,205 760,250"/></g><g fill="#c9a26b"><polygon points="560,0 575,0 568,55"/><polygon points="590,0 602,0 596,38"/><polygon points="610,215 628,170 646,215"/></g><rect x="470" y="168" width="16" height="26" rx="5" fill="#d62f25"/><circle cx="478" cy="160" r="8" fill="#e7b98e"/><path d="M469 158a9 9 0 0 1 18 0z" fill="#ffd23f"/><circle cx="486" cy="156" r="2.5" fill="#fff"/><text x="30" y="150" font-family="Georgia,serif" font-size="58" fill="#f3dfae">Deep</text><text x="30" y="198" font-family="Georgia,serif" font-size="44" fill="#f3dfae">into</text><text x="100" y="214" font-family="Georgia,serif" font-size="58" fill="#e5483a">darkness</text></svg>
+<div class="tabs"><button class="tb on" id="tR">Reading</button><button class="tb" id="tV">Vocabulary</button></div><p class="sub" id="sb">Tap any <b>highlighted word</b> to see its pronunciation, part of speech and Vietnamese meaning. · Chạm vào từ được tô màu để xem nghĩa.</p>
+<div class="bar" id="bar">
+<span class="key"><span class="dot" style="background:var(--core)"></span>Word Focus</span>
+<span class="key"><span class="dot" style="background:var(--extra)"></span>Extra vocabulary</span>
+<button class="t" id="tg">Hide highlights</button><button class="t" id="tp">Pen: off</button>
+<span id="cnt" class="list"></span>
+</div>
+<div class="pbar" id="pb" hidden><button class="t on" data-tl="pen">Pen</button><button class="t" data-tl="hl">Highlighter</button><button class="t" data-tl="eraser">Eraser</button><span id="cs" style="display:flex;gap:6px"></span><button class="t" id="un">Undo</button><button class="t" id="ca">Clear all</button></div>
+<div id="txt" class="hl"></div>
+<div class="list" id="ml" style="margin-top:14px">My word list · Từ đã xem:<div class="chips" id="chips"></div></div>
+</div>
+
+<div class="wrap" id="pgV" hidden style="padding-top:0"><div class="bar"><button class="t" id="fl">Word Focus only</button><button class="t" id="hv">Hide Vietnamese</button><span class="list">Tap a word to hear it · hover or tap a hidden meaning to reveal it</span></div><div class="tw"><table class="vt" id="vt"><thead><tr><th>Word</th><th>IPA</th><th>POS</th><th>Vietnamese</th></tr></thead><tbody id="vb"></tbody></table></div></div>
+<div class="sheet off" id="sh"><div class="in">
+<button class="x" id="cl" aria-label="Close">×</button>
+<h2 class="hw" id="hw"></h2>
+<div class="row"><span class="ipa" id="ipa"></span><span class="pos" id="pos"></span><button class="spk" id="sp">🔊 Listen</button></div>
+<p class="vi" id="vi"></p>
+</div></div>
+
+<script>
+var POS={n:"noun",v:"verb",adj:"adjective",pv:"phrasal verb"};
+// key:[IPA, POS, Vietnamese, core?]
+var D={
+spend:["/spend/","v","dành (thời gian); tiêu (tiền)"],
+nightmare:["/ˈnaɪtmeə(r)/","n","cơn ác mộng; điều kinh khủng"],
+caver:["/ˈkeɪvə(r)/","n","người khám phá hang động"],
+excitement:["/ɪkˈsaɪtmənt/","n","sự phấn khích, sự hào hứng"],
+crawl:["/krɔːl/","v","bò, trườn (bằng tay và đầu gối)",1],
+narrow:["/ˈnærəʊ/","adj","hẹp, chật"],
+tunnel:["/ˈtʌnl/","n","đường hầm"],
+discover:["/dɪˈskʌvə(r)/","v","khám phá, phát hiện"],
+feature:["/ˈfiːtʃə(r)/","n","đặc điểm, nét nổi bật"],
+waterfall:["/ˈwɔːtəfɔːl/","n","thác nước"],
+formation:["/fɔːˈmeɪʃn/","n","hình dạng, cấu tạo (đá)",1],
+speleothem:["/ˈspiːliəθem/","n","thạch nhũ (khối khoáng trong hang)"],
+structure:["/ˈstrʌktʃə(r)/","n","cấu trúc, công trình (gồm nhiều phần)",1],
+rainwater:["/ˈreɪnwɔːtə(r)/","n","nước mưa"],
+stone:["/stəʊn/","n","đá"],
+unusual:["/ʌnˈjuːʒuəl/","adj","khác thường, hiếm gặp"],
+bat:["/bæt/","n","con dơi"],
+insect:["/ˈɪnsekt/","n","côn trùng"],
+spider:["/ˈspaɪdə(r)/","n","con nhện"],
+dangerous:["/ˈdeɪndʒərəs/","adj","nguy hiểm"],
+helmet:["/ˈhelmɪt/","n","mũ bảo hiểm"],
+glove:["/ɡlʌv/","n","găng tay"],
+protect:["/prəˈtekt/","v","bảo vệ"],
+risk:["/rɪsk/","n","rủi ro, nguy cơ",1],
+hard:["/hɑːd/","adj","cứng"],
+trapped:["/træpt/","adj","bị mắc kẹt, không thể thoát ra",1],
+hypothermia:["/ˌhaɪpəˈθɜːmiə/","n","chứng hạ thân nhiệt"],
+advice:["/ədˈvaɪs/","n","lời khuyên (không đếm được)"],
+expert:["/ˈekspɜːt/","n","chuyên gia"],
+explore:["/ɪkˈsplɔː(r)/","v","khám phá, thám hiểm"],
+"look after":["/lʊk ˈɑːftə(r)/","pv","chăm sóc, giữ gìn"],
+rubbish:["/ˈrʌbɪʃ/","n","rác (Anh-Anh)"],
+throw:["/θrəʊ/","v","ném, vứt"],
+footprint:["/ˈfʊtprɪnt/","n","dấu chân"]
+};
+var T=[
+"How would you feel about [[spending|spend]] hours in a small dark space under the ground? For some people, it would be their worst [[nightmare]], but [[cavers|caver]] love the [[excitement]] of [[crawling|crawl]] through [[narrow]] [[tunnels|tunnel]] and [[discovering|discover]] new places.",
+"Caves aren’t just dark places – they contain many interesting [[features|feature]]. There are lakes and [[waterfalls|waterfall]] inside caves; there are beautiful rock [[formations|formation]] and there are [[speleothems|speleothem]] – [[structures|structure]] which form when [[rainwater]] falls onto [[stone]]. There are also [[unusual]] animals that live in caves, including [[bats|bat]], fish, [[insects|insect]] and [[spiders|spider]].",
+"Caving can be a [[dangerous]] activity. You must always wear a [[helmet]] and you should have a light on your helmet so that you can use your hands. It’s a good idea to wear thick [[gloves|glove]] to [[protect]] your hands, and take some food and drinking water, even if you’re only planning to spend a few hours caving.",
+"There is always a [[risk]] of falling onto the [[hard]] rocks or getting [[trapped]] in a very [[narrow]] space. [[Hypothermia|hypothermia]] (when your body gets too cold and can’t warm up) is also a possible problem. The best [[advice]] is to go caving with a team of people, including a caving [[expert]], and never [[explore]] a cave on your own.",
+"Most caves are thousands, even millions of years old. It’s important to [[look after]] them. This means that you should never leave any [[rubbish]] in the cave and you shouldn’t [[throw]] anything into the water. Remember, ‘take only photographs, leave only [[footprints|footprint]]’."
+];
+var EM={spend:"⏳",nightmare:"😱",caver:"🧗",excitement:"🤩",crawl:"🧎",narrow:"🤏",tunnel:"🕳️",discover:"🔍",feature:"✨",waterfall:"💦",formation:"⛰️",speleothem:"🧊",structure:"🏛️",rainwater:"🌧️",stone:"🪨",unusual:"🦄",bat:"🦇",insect:"🐜",spider:"🕷️",dangerous:"☠️",helmet:"⛑️",glove:"🧤",protect:"🛡️",risk:"⚠️",hard:"🧱",trapped:"🔒",hypothermia:"🥶",advice:"💡",expert:"🧑‍🏫",explore:"🧭","look after":"🤲",rubbish:"🗑️",throw:"🤾",footprint:"👣"};
+var PI=["🔦","🦇","⛑️","⚠️","🌱"];
+var box=document.getElementById("txt"),seen={},cur="";
+box.innerHTML=T.map(function(t,i){
+ var h=t.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,function(m,s,k){
+  k=(k||s).toLowerCase();
+  return '<button class="w '+(D[k][3]?"core":"extra")+'" data-k="'+k+'">'+s+'</button>';});
+ return '<div class="p"><div class="n">'+(i+1)+'</div><p>'+h+'</p></div>';
+}).join("");
+var total=Object.keys(D).length;
+function upd(){document.getElementById("cnt").textContent=Object.keys(seen).length+" / "+total+" words"}
+function show(k){
+ var d=D[k];cur=k;seen[k]=1;
+ document.getElementById("hw").textContent=k;
+ document.getElementById("ipa").textContent=d[0];
+ document.getElementById("pos").textContent=POS[d[1]]+" ("+d[1]+")";
+ document.getElementById("vi").textContent=d[2];
+ document.getElementById("sh").classList.remove("off");
+ [].forEach.call(document.querySelectorAll("button.w"),function(b){b.classList.toggle("sel",b.dataset.k===k)});
+ chips();upd();
+}
+function chips(){
+ var c=document.getElementById("chips");c.innerHTML="";
+ Object.keys(seen).forEach(function(k){var b=document.createElement("button");b.className="chip";b.textContent=k+" · "+D[k][2].split(/[;,(]/)[0];b.onclick=function(){show(k)};c.appendChild(b)});
+}
+box.addEventListener("click",function(e){var b=e.target.closest("button.w");if(b)show(b.dataset.k)});
+document.getElementById("cl").onclick=function(){document.getElementById("sh").classList.add("off");[].forEach.call(document.querySelectorAll("button.w"),function(b){b.classList.remove("sel")})};
+document.getElementById("sp").onclick=function(){try{var u=new SpeechSynthesisUtterance(cur);u.lang="en-GB";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+document.getElementById("tg").onclick=function(){var on=box.classList.toggle("hl");this.textContent=on?"Hide highlights":"Show highlights"};
+var fo=false;
+function rows(){document.getElementById("vb").innerHTML=Object.keys(D).sort().filter(function(k){return !fo||D[k][3]}).map(function(k){var d=D[k];return '<tr class="'+(d[3]?"core":"ex")+'"><td><b class="sw" data-k="'+k+'">'+k+'</b></td><td>'+d[0]+'</td><td>'+POS[d[1]]+' ('+d[1]+')</td><td class="vi2">'+d[2]+'</td></tr>'}).join("")}
+rows();
+document.getElementById("vb").addEventListener("click",function(e){var s=e.target.closest(".sw");if(s){try{var u=new SpeechSynthesisUtterance(s.dataset.k);u.lang="en-GB";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}}var c=e.target.closest(".vi2");if(c)c.classList.toggle("rv")});
+document.getElementById("fl").onclick=function(){fo=!fo;this.textContent=fo?"Show all words":"Word Focus only";rows()};
+document.getElementById("hv").onclick=function(){var h=document.getElementById("vt").classList.toggle("hv");this.textContent=h?"Show Vietnamese":"Hide Vietnamese"};
+function tab(v){document.getElementById("tR").classList.toggle("on",!v);document.getElementById("tV").classList.toggle("on",v);["sb","bar","txt","ml"].forEach(function(i){document.getElementById(i).hidden=v});document.getElementById("pgV").hidden=!v;document.getElementById("sh").classList.add("off")}
+document.getElementById("tR").onclick=function(){tab(false)};
+document.getElementById("tV").onclick=function(){tab(true)};
+var cv=document.createElement("canvas"),cx=cv.getContext("2d"),S=[],pen=false,tool="pen",col="#d62f25",cw=0,drawing=null;
+cv.className="ink";box.appendChild(cv);
+try{S=JSON.parse(localStorage.getItem("ddn-ink"))||[]}catch(e){S=[]}
+function save(){try{localStorage.setItem("ddn-ink",JSON.stringify(S))}catch(e){}}
+function seg(s){cx.save();cx.globalCompositeOperation=s.t==="e"?"destination-out":"source-over";cx.globalAlpha=s.t==="h"?.35:1;cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin="round";cx.beginPath();s.p.forEach(function(q,i){var x=q[0]*cw,y=q[1];if(i)cx.lineTo(x,y);else cx.moveTo(x,y)});if(s.p.length==1)cx.lineTo(s.p[0][0]*cw+.1,s.p[0][1]);cx.stroke();cx.restore()}
+function redraw(){cx.clearRect(0,0,1e5,1e5);S.forEach(seg)}
+function fit(){var w=box.clientWidth,h=box.clientHeight,r=window.devicePixelRatio||1;cv.width=w*r;cv.height=h*r;cx.setTransform(r,0,0,r,0,0);cw=w;redraw()}
+if(window.ResizeObserver)new ResizeObserver(fit).observe(box);else{fit();window.addEventListener("resize",fit)}
+function pt(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,e.clientY-r.top]}
+cv.addEventListener("pointerdown",function(e){if(!pen)return;cv.setPointerCapture(e.pointerId);drawing={t:tool==="eraser"?"e":tool==="hl"?"h":"p",c:col,w:tool==="eraser"?26:tool==="hl"?20:3,p:[pt(e)]};S.push(drawing);redraw();e.preventDefault()});
+cv.addEventListener("pointermove",function(e){if(!drawing)return;drawing.p.push(pt(e));redraw()});
+function up(){if(drawing){drawing=null;save()}}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+function setPen(on){pen=on;cv.classList.toggle("on",on);document.getElementById("pb").hidden=!on;document.getElementById("tp").textContent=on?"Pen: on":"Pen: off";document.getElementById("sh").classList.add("off")}
+document.getElementById("tp").onclick=function(){setPen(!pen)};
+["#d62f25","#1f5fd0","#1a8a3a","#8a3fc0","#f08a00","#ffd400"].forEach(function(c){var b=document.createElement("button");b.className="cd"+(c===col?" on":"");b.style.background=c;b.setAttribute("aria-label","colour "+c);b.onclick=function(){setCol(c)};document.getElementById("cs").appendChild(b)});
+function setCol(c){col=c;[].forEach.call(document.querySelectorAll(".cd"),function(b){b.classList.toggle("on",b.style.background===""?false:b.getAttribute("aria-label")==="colour "+c)})}
+[].forEach.call(document.querySelectorAll("[data-tl]"),function(b){b.onclick=function(){tool=b.dataset.tl;[].forEach.call(document.querySelectorAll("[data-tl]"),function(x){x.classList.toggle("on",x===b)});if(tool==="hl")setCol("#ffd400");else if(tool==="pen"&&col==="#ffd400")setCol("#d62f25")}});
+document.getElementById("un").onclick=function(){S.pop();redraw();save()};
+document.getElementById("ca").onclick=function(){if(S.length&&confirm("Clear all notes?")){S=[];redraw();save()}};
+var _t=tab;tab=function(v){if(v&&pen)setPen(false);_t(v)};
+upd();
+</script>
+</body>
+</html>
